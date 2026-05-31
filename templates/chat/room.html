@@ -1,0 +1,98 @@
+{% extends 'accounts/base.html' %}
+
+{% block content %}
+
+<div class="container-fluid">
+
+    <div class="row">
+
+        {% include 'chat/sidebar.html' %}
+
+        <div class="col-md-9">
+
+            <div class="p-3 bg-success text-white">
+
+                <h5>{{ receiver.username }}</h5>
+                     <div class="p-3 bg-success text-white">
+
+                        <h5>{{ receiver.username }}</h5>
+
+                        {% if receiver.profile.online %}
+                              <small>Online</small>
+                        {% else %}
+                              <small>Last seen {{ receiver.profile.last_seen }}</small>
+                        {% endif %}
+
+                        <div id="typing"></div>
+
+                   </div>
+
+            </div>
+
+            <div class="p-3">
+                 <div id="typing" class="small text-white"></div>
+  
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+ <script>
+
+      let receiver = "{{ receiver.username }}"
+
+      let socket = new WebSocket(
+      "ws://127.0.0.1:8000/ws/chat/" + receiver + "/"
+      )
+
+      socket.onmessage = function(e){
+
+      let data = JSON.parse(e.data)
+
+      if(data.message){
+
+            let chatBox = document.getElementById("chat-box")
+
+            chatBox.innerHTML +=
+                  "<div><b>" + data.sender + "</b>: " +
+                  data.message + "</div>"
+      }
+
+      if(data.typing){
+
+            document.getElementById("typing").innerText =
+                  data.typing
+
+            setTimeout(() => {
+
+                  document.getElementById("typing").innerText = ""
+
+            }, 1000)
+      }
+      }
+
+      function sendMessage(){
+
+      let message = document.getElementById("message").value
+
+      socket.send(JSON.stringify({
+            "message": message
+      }))
+
+      document.getElementById("message").value = ""
+      }
+
+      document.getElementById("message").addEventListener("keyup", function(){
+
+      socket.send(JSON.stringify({
+            "typing": true
+      }))
+
+      })
+
+ </script>
+
+{% endblock %}

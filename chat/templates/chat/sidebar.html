@@ -1,0 +1,45 @@
+<div class="col-md-3 bg-white border-end vh-100">
+
+    <div class="p-3 bg-success text-white">
+
+        <h5>{{ request.user.username }}</h5>
+
+    </div>
+
+    <div class="p-2">
+
+        {% for user in users %}
+
+        <div class="d-flex align-items-center p-2 border-bottom">
+
+            <img src="{{ user.profile.avatar.url }}"
+                 width="40"
+                 height="40"
+                 class="rounded-circle">
+
+            <div class="ms-2">
+
+                <b>{{ user.username }}</b>
+
+                {% if user.profile.online %}
+                    <div class="text-success small">Online</div>
+                {% else %}
+                    <div class="text-muted small">Offline</div>
+                {% endif %}
+
+            </div>
+
+            <a href="/chat/{{ user.username }}/"
+               class="btn btn-success btn-sm ms-auto">
+
+               Chat
+
+            </a>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+</div>
